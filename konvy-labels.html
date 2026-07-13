@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KONVY · ป้ายที่อยู่ผู้รับ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --paper:#ffffff;
+    --ink:#f73173;            /* ชมพูแบรนด์ — ใช้แทนดำเดิมทุกจุด */
+    --ink-deep:#d81b5e;       /* ชมพูเข้ม สำหรับ hover */
+    --text:#241018;           /* สีตัวหนังสือ */
+    --sub:#9b8189;
+    --line:#f6e3ea; --line-2:#e9c8d6; --field:#fdf5f8;
+    --red:#c0392b; --ok:#2f6b3d; --radius:3px;
+    --scale:0.55; --pw:210; --ph:297;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+  .topbar{border-bottom:1px solid var(--line-2);background:var(--paper);padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:30}
+  .brand{font-weight:700;letter-spacing:.34em;font-size:13px;color:var(--ink)}
+  .topbar .sep{width:1px;height:13px;background:var(--line-2)}
+  .topbar .tag{font-size:11px;letter-spacing:.14em;color:var(--sub);text-transform:uppercase}
+  .topbar .spacer{flex:1}
+  .count-pill{font-size:11px;letter-spacing:.1em;color:var(--sub);border:1px solid var(--line-2);padding:4px 10px;border-radius:99px}
+  .count-pill b{color:var(--ink);font-weight:600}
+
+  .wrap{max-width:1320px;margin:0 auto;padding:22px;display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:start}
+  .panel{background:var(--paper);border:1px solid var(--line-2);border-radius:var(--radius)}
+  .panel-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .panel-h h2{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+  .panel-h .hint{font-size:11px;color:var(--sub)}
+  .panel-b{padding:16px}
+  .col-left,.col-right{display:flex;flex-direction:column;gap:18px}
+
+  .field{margin-bottom:11px}
+  .field:last-child{margin-bottom:0}
+  label.lbl{display:block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--sub);margin-bottom:5px;font-weight:600}
+  input[type=text],input[type=tel],textarea,select{width:100%;font-family:inherit;font-size:13.5px;color:var(--text);background:var(--field);border:1px solid var(--line-2);border-radius:var(--radius);padding:9px 10px;outline:none;transition:border-color .15s,background .15s}
+  textarea{resize:vertical;min-height:60px;line-height:1.45}
+  input:focus,textarea:focus,select:focus{border-color:var(--ink);background:#fff;box-shadow:0 0 0 3px rgba(247,49,115,.12)}
+  select{cursor:pointer}
+  .row-2{display:grid;grid-template-columns:1fr 110px;gap:9px}
+  .btn{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.05em;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:10px 14px;border-radius:var(--radius);cursor:pointer;transition:background .15s,color .15s,opacity .15s}
+  .btn:hover{background:var(--ink-deep);border-color:var(--ink-deep)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--field);opacity:1}
+  .btn.sm{padding:6px 10px;font-size:11px}
+  .btn.block{width:100%}
+  .btn-row{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+
+  .fold>summary{list-style:none;cursor:pointer;padding:13px 16px;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+  .fold>summary::-webkit-details-marker{display:none}
+  .fold>summary .chev{transition:transform .2s;color:var(--sub);font-size:14px}
+  .fold[open]>summary .chev{transform:rotate(45deg)}
+  .fold>summary+*{border-top:1px solid var(--line)}
+
+  /* segmented control */
+  .seg-ctl{display:flex;border:1px solid var(--line-2);border-radius:var(--radius);overflow:hidden}
+  .seg-ctl button{flex:1;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.06em;background:#fff;color:var(--sub);border:0;padding:8px 6px;cursor:pointer;transition:background .15s,color .15s}
+  .seg-ctl button+button{border-left:1px solid var(--line-2)}
+  .seg-ctl button.on{background:var(--ink);color:#fff}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:11.5px;user-select:none}
+  .chip input{display:none}
+  .chip .box{width:15px;height:15px;border:1px solid var(--line-2);border-radius:3px;display:inline-flex;align-items:center;justify-content:center;background:#fff;transition:all .15s;font-size:10px;color:#fff}
+  .chip input:checked+.box{background:var(--ink);border-color:var(--ink)}
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .mini-grid .field{margin:0}
+  .num-s input{padding:7px 8px;font-size:12.5px}
+  .seg{font-size:10.5px;color:var(--sub);margin-top:4px;line-height:1.45}
+
+  /* กลุ่มปุ่มไฟล์ CSV — แยกออกจากฟอร์มด้วยเส้นคั่น + หัวข้อ */
+  .csv-zone{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .csv-zone-h{
+    font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--sub);font-weight:600;margin-bottom:10px;
+  }
+  .csv-zone .seg{margin-top:5px;padding-left:2px}
+
+  /* fit readout */
+  .fit{border:1px solid var(--line-2);background:var(--field);border-radius:var(--radius);padding:11px 12px;margin-top:14px}
+  .fit .big{font-size:13px;font-weight:600;letter-spacing:.02em}
+  .fit .sub{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.5}
+  .fit.warn{border-color:var(--red);background:#fdf3f2}
+  .fit.warn .big{color:var(--red)}
+
+  /* recipient list */
+  .list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .list-head h2{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+  .rcp{padding:11px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+  .rcp:last-child{border-bottom:none}
+  .rcp .idx{font-size:10px;color:var(--sub);font-weight:600;margin-top:2px;min-width:18px}
+  .rcp .info{flex:1;min-width:0}
+  .rcp .nm{font-weight:600;font-size:13.5px}
+  .rcp .ad{font-size:12px;color:var(--sub);line-height:1.4;margin-top:1px;white-space:pre-wrap}
+  .rcp .ph{font-size:12px;color:var(--sub);margin-top:1px}
+  .rcp .qty{font-size:11px;border:1px solid var(--line-2);padding:1px 7px;border-radius:99px;margin-top:3px;display:inline-block}
+  .rcp .acts{display:flex;flex-direction:column;gap:5px}
+  .icon-b{font-family:inherit;font-size:11px;cursor:pointer;border:1px solid var(--line-2);background:#fff;color:var(--sub);padding:4px 8px;border-radius:var(--radius);transition:all .15s;white-space:nowrap}
+  .icon-b:hover{border-color:var(--ink);color:var(--ink)}
+  .icon-b.del:hover{border-color:var(--red);color:var(--red)}
+  .empty{padding:34px 16px;text-align:center;color:var(--sub);font-size:12.5px}
+  .empty .big{font-size:30px;opacity:.35;margin-bottom:6px}
+  .list-scroll{max-height:400px;overflow:auto}
+
+  /* preview */
+  .stage{padding:20px;border-radius:var(--radius);background:repeating-linear-gradient(45deg,#fbe9f0 0 7px,#fdf5f8 7px 14px);overflow:auto;min-height:220px}
+  .sheets{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .sheet-box{
+    width:calc(var(--pw) * 1mm * var(--scale));
+    height:calc(var(--ph) * 1mm * var(--scale));
+    position:relative;flex:none;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.18);
+  }
+  .sheet-box.auto-h{height:auto}
+  .sheet{
+    width:calc(var(--pw) * 1mm);position:absolute;top:0;left:0;
+    transform:scale(var(--scale));transform-origin:top left;
+    background:#fff;color:#111;overflow:hidden;
+  }
+  .sheet.fixed-h{height:calc(var(--ph) * 1mm)}
+  .sheet.flow{position:relative;overflow:visible}
+  .cell{position:absolute;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .cell.bordered{border:.35mm dashed #c0c0c0}
+  .cell.blank{background:repeating-linear-gradient(45deg,#f5f5f5 0 4px,#fff 4px 8px)}
+  .sheet-cap{font-size:10px;color:var(--sub);letter-spacing:.1em;text-transform:uppercase;text-align:center}
+  .cutline{border:0;border-top:1.1px dashed #b0b0b0}
+  .l-from{color:#555;border-bottom:.3mm solid #bbb;line-height:1.25}
+  .l-tag{letter-spacing:.16em;text-transform:uppercase;color:#999;line-height:1.2}
+  .l-name{font-weight:700;line-height:1.3}
+  .l-name .l-ph{font-weight:400}
+  .l-addr{line-height:1.32;white-space:pre-wrap}
+  .l-zip{line-height:1.3}
+  /* test page marks */
+  .tmark{position:absolute;color:#333}
+  .tmark .h{position:absolute;background:#333;height:.3mm;width:8mm;left:0;top:0}
+  .tmark .v{position:absolute;background:#333;width:.3mm;height:8mm;left:0;top:0}
+  .tnum{position:absolute;font-size:9pt;color:#333;font-weight:700}
+
+  /* modal / toast */
+  .modal-bg{position:fixed;inset:0;background:rgba(20,20,20,.42);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal-bg.on{display:flex}
+  .modal{background:#fff;border-radius:var(--radius);max-width:620px;width:100%;border:1px solid var(--line-2);max-height:88vh;overflow:auto}
+  .modal-h{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:11px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff}
+  .modal-b{padding:18px}
+  .modal-b p{font-size:12.5px;color:var(--sub);margin-bottom:10px;line-height:1.55}
+  .modal-b code{background:var(--field);padding:1px 5px;border-radius:3px;font-size:12px;color:var(--text)}
+  .csv-eg{background:var(--field);border:1px solid var(--line-2);border-radius:var(--radius);padding:11px 12px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.7;white-space:pre;overflow-x:auto;margin-bottom:12px}
+  .x{cursor:pointer;color:var(--sub);font-size:16px;line-height:1}
+  .x:hover{color:var(--ink)}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;font-size:12.5px;padding:9px 18px;border-radius:99px;opacity:0;transition:all .25s;z-index:60;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:900px){
+    .wrap{grid-template-columns:1fr;padding:14px;gap:14px}
+    .topbar{padding:12px 16px}
+    .stage{padding:12px}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.col-left,.list-head,.panel-h,.sheet-cap,.dl-row,.toast,.modal-bg,.no-print{display:none !important}
+    .wrap{display:block;max-width:none;margin:0;padding:0}
+    .col-right{gap:0}
+    .panel{border:0;border-radius:0;background:none}
+    .panel-b{padding:0}
+    .stage{background:#fff;padding:0;min-height:0;overflow:visible}
+    .sheets{gap:0;display:block}
+    .sheet-box{width:calc(var(--pw) * 1mm);box-shadow:none;page-break-after:always;break-after:page}
+    .sheet-box:last-child{page-break-after:auto;break-after:auto}
+    .sheet{transform:none}
+    .cell.blank{background:none}
+  }
+</style>
+<style id="pageRule">@page{size:A4;margin:0}</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">KONVY</span>
+  <span class="sep"></span>
+  <span class="tag">ป้ายที่อยู่ผู้รับ</span>
+  <span class="spacer"></span>
+  <span class="count-pill"><b id="cRcp">0</b> รายชื่อ · <b id="cLbl">0</b> ป้าย · <b id="cPage">0</b> แผ่น</span>
+</div>
+
+<div class="wrap">
+  <div class="col-left">
+
+    <!-- ========== 1. PAPER ========== -->
+    <div class="panel">
+      <div class="panel-h">
+        <h2>กระดาษที่ใช้</h2>
+        <span class="hint" id="paperDim"></span>
+      </div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="lbl" for="pProfile">โปรไฟล์กระดาษ</label>
+          <select id="pProfile"></select>
+        </div>
+
+        <div class="seg-ctl" style="margin:12px 0">
+          <button id="kSheet">แผ่น (ตัดเป็นแผ่น)</button>
+          <button id="kRoll">ม้วน (ยาวต่อเนื่อง)</button>
+        </div>
+
+        <div class="mini-grid">
+          <div class="field num-s">
+            <label class="lbl" for="pW">กว้าง (มม.)</label>
+            <input type="text" id="pW" inputmode="decimal">
+          </div>
+          <div class="field num-s" id="pHWrap">
+            <label class="lbl" for="pH">สูง (มม.)</label>
+            <input type="text" id="pH" inputmode="decimal">
+          </div>
+        </div>
+        <div class="seg" id="rollNote" style="display:none">ม้วนไม่ต้องใส่ความสูง — ความยาวจะไหลไปตามจำนวนป้าย</div>
+
+        <div class="btn-row">
+          <button class="btn ghost block sm" id="saveProfile">💾 บันทึกกระดาษนี้ไว้ใช้ซ้ำ</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn ghost block sm" id="delProfile" style="display:none">ลบโปรไฟล์ที่เลือก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 2. LAYOUT ========== -->
+    <div class="panel" id="layoutPanel">
+      <div class="panel-h"><h2>จัดช่องบนกระดาษ</h2></div>
+      <div class="panel-b">
+        <div class="seg-ctl" id="fitModes">
+          <button data-fit="bySize">รู้ขนาดช่อง</button>
+          <button data-fit="byCount">รู้จำนวนช่อง</button>
+          <button data-fit="manual">กำหนดเอง</button>
+        </div>
+        <div class="seg" id="fitNote" style="margin-top:8px"></div>
+
+        <!-- bySize -->
+        <div id="paneSize" style="margin-top:14px">
+          <div class="mini-grid">
+            <div class="field num-s"><label class="lbl" for="lCW">กว้างช่อง (มม.)</label><input type="text" id="lCW" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="lCH">สูงช่อง (มม.)</label><input type="text" id="lCH" inputmode="decimal"></div>
+          </div>
+        </div>
+
+        <!-- byCount -->
+        <div id="paneCount" style="margin-top:14px;display:none">
+          <div class="mini-grid">
+            <div class="field num-s"><label class="lbl" for="lCols">กี่คอลัมน์</label><input type="text" id="lCols" inputmode="numeric"></div>
+            <div class="field num-s"><label class="lbl" for="lRows">กี่แถว</label><input type="text" id="lRows" inputmode="numeric"></div>
+          </div>
+        </div>
+
+        <!-- manual -->
+        <div id="paneManual" style="margin-top:14px;display:none">
+          <div class="mini-grid">
+            <div class="field num-s"><label class="lbl" for="mCols">คอลัมน์</label><input type="text" id="mCols" inputmode="numeric"></div>
+            <div class="field num-s"><label class="lbl" for="mRows">แถว</label><input type="text" id="mRows" inputmode="numeric"></div>
+            <div class="field num-s"><label class="lbl" for="mCW">กว้างช่อง</label><input type="text" id="mCW" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="mCH">สูงช่อง</label><input type="text" id="mCH" inputmode="decimal"></div>
+          </div>
+        </div>
+
+        <details style="margin-top:14px">
+          <summary style="cursor:pointer;font-size:11px;color:var(--sub);letter-spacing:.1em;text-transform:uppercase;font-weight:600">ขอบกระดาษ &amp; ระยะห่าง</summary>
+          <div class="mini-grid" style="margin-top:12px">
+            <div class="field num-s"><label class="lbl" for="lML">ขอบซ้าย (มม.)</label><input type="text" id="lML" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="lMR">ขอบขวา (มม.)</label><input type="text" id="lMR" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="lMT">ขอบบน (มม.)</label><input type="text" id="lMT" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="lMB">ขอบล่าง (มม.)</label><input type="text" id="lMB" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="lGX">ห่างแนวนอน</label><input type="text" id="lGX" inputmode="decimal"></div>
+            <div class="field num-s"><label class="lbl" for="lGY">ห่างแนวตั้ง</label><input type="text" id="lGY" inputmode="decimal"></div>
+          </div>
+        </details>
+
+        <div class="fit" id="fitBox">
+          <div class="big" id="fitBig">—</div>
+          <div class="sub" id="fitSub"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 3. TEXT ========== -->
+    <details class="panel fold" open>
+      <summary>ตัวหนังสือบนป้าย <span class="chev">+</span></summary>
+      <div class="panel-b">
+        <div class="mini-grid">
+          <div class="field num-s"><label class="lbl" for="tFont">ขนาดที่อยู่ (pt)</label><input type="text" id="tFont" inputmode="decimal"></div>
+          <div class="field num-s"><label class="lbl" for="tName">ขนาดชื่อ (pt)</label><input type="text" id="tName" inputmode="decimal"></div>
+          <div class="field num-s"><label class="lbl" for="tPad">ขอบในช่อง (มม.)</label><input type="text" id="tPad" inputmode="decimal"></div>
+          <div class="field num-s">
+            <label class="lbl" for="tFace">ฟอนต์</label>
+            <select id="tFace">
+              <option value="Sarabun">Sarabun</option>
+              <option value="Tahoma">Tahoma</option>
+              <option value="TH Sarabun New">TH Sarabun New</option>
+              <option value="Angsana New">Angsana New</option>
+              <option value="Arial">Arial</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:14px;flex-wrap:wrap">
+          <label class="chip"><input type="checkbox" id="tBorder"><span class="box">&#10003;</span> เส้นประขอบช่อง</label>
+          <label class="chip"><input type="checkbox" id="tTag"><span class="box">&#10003;</span> ป้าย "ผู้รับ"</label>
+        </div>
+        <div class="field num-s" style="margin-top:14px">
+          <label class="lbl" for="tStart">เริ่มพิมพ์ที่ช่องหมายเลข</label>
+          <input type="text" id="tStart" inputmode="numeric" style="width:90px">
+          <div class="seg">แผ่นสติกเกอร์แกะไปแล้วบางช่อง? ตั้งให้ข้ามไปช่องที่ยังว่าง</div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ========== 4. CALIBRATION ========== -->
+    <details class="panel fold">
+      <summary>ปรับตำแหน่ง (ถ้าพิมพ์เหลื่อม) <span class="chev">+</span></summary>
+      <div class="panel-b">
+        <p style="font-size:12px;color:var(--sub);line-height:1.6;margin-bottom:12px">
+          พิมพ์แผ่นทดสอบลงกระดาษเปล่า เอามาทาบกับกระดาษจริง แล้วดูว่าเหลื่อมไปทางไหนกี่มิลลิเมตร
+        </p>
+        <div class="mini-grid">
+          <div class="field num-s"><label class="lbl" for="cX">เลื่อนขวา + / ซ้าย −</label><input type="text" id="cX" inputmode="decimal"></div>
+          <div class="field num-s"><label class="lbl" for="cY">เลื่อนลง + / ขึ้น −</label><input type="text" id="cY" inputmode="decimal"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost block sm" id="testPrint">🖨 พิมพ์แผ่นทดสอบ</button>
+        </div>
+      </div>
+    </details>
+
+    <!-- ========== 5. RECIPIENTS IN ========== -->
+    <div class="panel">
+      <div class="panel-h">
+        <h2 id="formTitle">เพิ่มผู้รับ</h2>
+        <span class="hint" id="editHint" style="display:none;color:var(--red)">กำลังแก้ไข</span>
+      </div>
+      <div class="panel-b">
+        <div class="field">
+          <label class="lbl" for="fName">ชื่อผู้รับ</label>
+          <input type="text" id="fName" placeholder="เช่น คุณสมหญิง ใจดี" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="lbl" for="fAddr">ที่อยู่</label>
+          <textarea id="fAddr" placeholder="บ้านเลขที่ / ซอย / ถนน&#10;ตำบล อำเภอ จังหวัด"></textarea>
+        </div>
+        <div class="row-2">
+          <div class="field"><label class="lbl" for="fPhone">เบอร์โทร</label><input type="tel" id="fPhone" placeholder="08x-xxx-xxxx" autocomplete="off"></div>
+          <div class="field"><label class="lbl" for="fZip">ไปรษณีย์</label><input type="text" id="fZip" placeholder="10110" maxlength="5" autocomplete="off"></div>
+        </div>
+        <div class="field num-s" style="margin-top:11px">
+          <label class="lbl" for="fQty">พิมพ์กี่ป้าย</label>
+          <input type="text" id="fQty" value="1" inputmode="numeric" style="width:90px">
+        </div>
+        <div class="btn-row">
+          <button class="btn block" id="addBtn">+ เพิ่มลงรายการ</button>
+          <button class="btn ghost sm" id="cancelEdit" style="display:none">ยกเลิก</button>
+        </div>
+
+        <div class="csv-zone">
+          <div class="csv-zone-h">หรือทำงานกับไฟล์ Excel</div>
+
+          <button class="btn ghost block sm" id="csvIn">⬆ นำเข้ารายชื่อจากไฟล์</button>
+          <div class="seg">มีรายชื่ออยู่ใน Excel อยู่แล้ว — ดึงเข้ามาทีเดียวทั้งหมด ไม่ต้องพิมพ์ทีละคน</div>
+
+          <button class="btn ghost block sm" id="csvOut" style="margin-top:12px">⬇ ส่งออกรายชื่อเป็นไฟล์</button>
+          <div class="seg" id="csvOutNote">เซฟรายชื่อที่อยู่ในนี้ออกเป็นไฟล์ เก็บไว้ใช้ครั้งหน้า หรือส่งต่อให้ทีม</div>
+
+          <button class="btn ghost block sm" id="csvTpl" style="margin-top:12px">📄 โหลดไฟล์แม่แบบ</button>
+          <div class="seg">ยังไม่มีไฟล์? โหลดตัวอย่างไปกรอกใน Excel ก่อน แล้วค่อยนำเข้ากลับมา</div>
+        </div>
+        <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none">
+      </div>
+    </div>
+
+    <!-- ========== 6. SENDER ========== -->
+    <details class="panel fold">
+      <summary>ที่อยู่ผู้ส่ง <span class="chev">+</span></summary>
+      <div class="panel-b">
+        <label class="chip" style="margin-bottom:12px">
+          <input type="checkbox" id="sShow"><span class="box">&#10003;</span> ใส่ผู้ส่งไว้บนทุกป้าย
+        </label>
+        <div class="field"><label class="lbl" for="sName">ชื่อผู้ส่ง</label><input type="text" id="sName" placeholder="KONVY International" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="sAddr">ที่อยู่ผู้ส่ง</label><textarea id="sAddr" placeholder="ที่อยู่บริษัท / คลังสินค้า"></textarea></div>
+        <div class="field"><label class="lbl" for="sPhone">เบอร์โทรผู้ส่ง</label><input type="tel" id="sPhone" placeholder="02-xxx-xxxx" autocomplete="off"></div>
+      </div>
+    </details>
+
+  </div>
+
+  <!-- ========== RIGHT ========== -->
+  <div class="col-right">
+    <div class="panel no-print">
+      <div class="list-head">
+        <h2>รายชื่อผู้รับ</h2>
+        <div style="display:flex;gap:6px">
+          <button class="btn ghost sm" id="demoBtn">ใส่ข้อมูลตัวอย่าง</button>
+          <button class="btn ghost sm" id="clearAll">ล้างทั้งหมด</button>
+        </div>
+      </div>
+      <div id="rcpList" class="list-scroll"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h">
+        <h2>ตัวอย่างก่อนพิมพ์</h2>
+        <span class="hint" id="sizeHint"></span>
+      </div>
+      <div class="panel-b">
+        <div class="dl-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          <button class="btn" id="btnPrint">🖨 พิมพ์ / บันทึก PDF</button>
+          <button class="btn ghost" id="zoomOut">−</button>
+          <button class="btn ghost" id="zoomIn">+</button>
+          <span class="hint" id="printNote" style="align-self:center">ตอนสั่งพิมพ์: Margins = None, Scale = 100%</span>
+        </div>
+        <div class="stage" id="stage"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CSV modal -->
+<div class="modal-bg" id="csvModal">
+  <div class="modal">
+    <div class="modal-h"><span>นำเข้าไฟล์ CSV</span><span class="x" id="csvX">&#10005;</span></div>
+    <div class="modal-b">
+      <p>บรรทัดแรกคือหัวตาราง จากนั้น 1 บรรทัด = ผู้รับ 1 คน</p>
+      <div class="csv-eg">ชื่อ,ที่อยู่,เบอร์โทร,รหัสไปรษณีย์,จำนวน
+คุณสมหญิง ใจดี,"123 ถ.สุขุมวิท แขวงคลองเตย
+เขตคลองเตย กรุงเทพฯ",0812345678,10110,1
+คุณมานะ ตั้งใจ,456 หมู่ 2 อ.เมือง เชียงใหม่,0898765432,50000,2</div>
+      <p><b>ที่อยู่หลายบรรทัด</b> — ครอบด้วย <code>"</code> แล้วขึ้นบรรทัดข้างในได้ (Excel กด Alt+Enter)</p>
+      <p style="margin-bottom:0"><b>จำนวน</b> = พิมพ์กี่ป้ายให้คนนั้น เว้นว่างได้ ใช้ 1</p>
+      <div class="btn-row">
+        <button class="btn" id="csvPick">เลือกไฟล์</button>
+        <button class="btn ghost" id="csvTpl2">โหลดแม่แบบ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- save profile modal -->
+<div class="modal-bg" id="saveModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-h"><span>บันทึกโปรไฟล์กระดาษ</span><span class="x" id="saveX">&#10005;</span></div>
+    <div class="modal-b">
+      <p>ตั้งชื่อให้จำได้ เช่น "สติกเกอร์ร้านเจ๊แดง 12 ดวง" หรือ "ม้วน 80 มม."</p>
+      <div class="field">
+        <label class="lbl" for="profName">ชื่อโปรไฟล์</label>
+        <input type="text" id="profName" placeholder="สติกเกอร์ที่ซื้อประจำ">
+      </div>
+      <div class="seg">บันทึกทั้งขนาดกระดาษ การจัดช่อง ขอบ และค่าปรับตำแหน่ง</div>
+      <div class="btn-row">
+        <button class="btn block" id="profSave">บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ================= โปรไฟล์กระดาษสำเร็จรูป ================= */
+const BUILTIN = {
+  "a4-8":   { name:"A4 · 8 ช่อง (99.1×67.7) Avery L7165", kind:"sheet", w:210, h:297,
+              fit:"manual", cols:2, rows:4, cw:99.1, ch:67.7, ml:4.65, mr:4.65, mt:13, mb:13, gx:2.5, gy:0, pad:5, font:11, nameSz:13 },
+  "a4-12":  { name:"A4 · 12 ช่อง (99.1×42.3) L7164", kind:"sheet", w:210, h:297,
+              fit:"manual", cols:2, rows:6, cw:99.1, ch:42.3, ml:4.65, mr:4.65, mt:21.5, mb:21.5, gx:2.5, gy:0, pad:4, font:10, nameSz:12 },
+  "a4-21":  { name:"A4 · 21 ช่อง (63.5×38.1) L7160", kind:"sheet", w:210, h:297,
+              fit:"manual", cols:3, rows:7, cw:63.5, ch:38.1, ml:7.25, mr:7.25, mt:15.15, mb:15.15, gx:2.5, gy:0, pad:3, font:8.5, nameSz:10 },
+  "a4-blank":{name:"A4 เปล่า · จัดช่องเอง", kind:"sheet", w:210, h:297,
+              fit:"byCount", cols:2, rows:4, cw:95, ch:65, ml:8, mr:8, mt:10, mb:10, gx:4, gy:4, pad:5, font:11, nameSz:13 },
+  "a5-blank":{name:"A5 เปล่า · จัดช่องเอง", kind:"sheet", w:148, h:210,
+              fit:"byCount", cols:1, rows:3, cw:130, ch:60, ml:9, mr:9, mt:10, mb:10, gx:0, gy:5, pad:5, font:11, nameSz:13 },
+  "sticker-100x150":{ name:"สติกเกอร์ 100×150 มม. (ใบปะหน้า)", kind:"sheet", w:100, h:150,
+              fit:"manual", cols:1, rows:1, cw:100, ch:150, ml:0, mr:0, mt:0, mb:0, gx:0, gy:0, pad:8, font:13, nameSz:16 },
+  "roll-58":{ name:"ม้วน 58 มม. (Peripage)", kind:"roll", w:57, h:0,
+              fit:"manual", cols:1, rows:1, cw:57, ch:0, ml:4, mr:4, mt:4, mb:4, gx:0, gy:7, pad:0, font:12, nameSz:13 },
+  "roll-80":{ name:"ม้วน 80 มม.", kind:"roll", w:80, h:0,
+              fit:"manual", cols:1, rows:1, cw:80, ch:0, ml:5, mr:5, mt:5, mb:5, gx:0, gy:8, pad:0, font:12, nameSz:14 },
+  "roll-110":{name:"ม้วน 110 มม.", kind:"roll", w:110, h:0,
+              fit:"manual", cols:1, rows:1, cw:110, ch:0, ml:6, mr:6, mt:6, mb:6, gx:0, gy:8, pad:0, font:13, nameSz:15 }
+};
+
+/* ================= state ================= */
+const KEY = "konvy_labels_v4";
+const DEF = {
+  profileId: "a4-8",
+  paper: { kind:"sheet", w:210, h:297 },
+  layout: { fit:"manual", cols:2, rows:4, cw:99.1, ch:67.7, ml:4.65, mr:4.65, mt:13, mb:13, gx:2.5, gy:0 },
+  text: { font:11, nameSz:13, pad:5, face:"Sarabun", border:false, tag:false, start:1 },
+  cal: { x:0, y:0 },
+  sender: { name:"", addr:"", phone:"", show:false },
+  saved: [],
+  recipients: [],
+  zoom: 0.55
+};
+let state = JSON.parse(JSON.stringify(DEF));
+let editingId = null;
+let testMode = false;
+
+(function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s){
+      state.profileId = s.profileId || DEF.profileId;
+      state.paper  = Object.assign({}, DEF.paper,  s.paper||{});
+      state.layout = Object.assign({}, DEF.layout, s.layout||{});
+      state.text   = Object.assign({}, DEF.text,   s.text||{});
+      state.cal    = Object.assign({}, DEF.cal,    s.cal||{});
+      state.sender = Object.assign({}, DEF.sender, s.sender||{});
+      state.saved  = s.saved || [];
+      state.recipients = s.recipients || [];
+      state.zoom = s.zoom || 0.55;
+    }
+  }catch(e){}
+})();
+
+/* ================= helpers ================= */
+const $ = id => document.getElementById(id);
+const num = (v,d) => { const n = parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return isNaN(n)?d:n; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s==null?"":s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const r1 = n => Math.round(n*10)/10;
+
+let toastT;
+function toast(m){
+  const t = $("toast"); t.textContent = m; t.classList.add("on");
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove("on"), 2400);
+}
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function dl(blob, fn){
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = fn; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(u); }, 1200);
+}
+function stamp(){ const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`; }
+
+/* ================= LAYOUT ENGINE — หัวใจของเรื่องนี้ ================= */
+/* คำนวณ grid จริงจากกระดาษ + โหมดที่เลือก แล้วบอกว่าใส่ได้กี่ช่อง / ล้นไหม */
+function solve(){
+  const p = state.paper, L = state.layout;
+  const availW = p.w - L.ml - L.mr;
+
+  if(p.kind === "roll"){
+    // ม้วน: 1 คอลัมน์ ความสูงไหลตามเนื้อหา ระยะห่าง gy = เผื่อตัด
+    return { cols:1, rows:1, cw: Math.max(5, availW), ch:0, perPage:1,
+             usedW: p.w, usedH:0, overflow:false, roll:true };
+  }
+
+  const availH = p.h - L.mt - L.mb;
+  let { cols, rows, cw, ch } = L;
+
+  if(L.fit === "bySize"){
+    cols = Math.max(1, Math.floor((availW + L.gx) / (cw + L.gx)));
+    rows = Math.max(1, Math.floor((availH + L.gy) / (ch + L.gy)));
+  }else if(L.fit === "byCount"){
+    cols = Math.max(1, Math.round(cols));
+    rows = Math.max(1, Math.round(rows));
+    cw = (availW - (cols - 1) * L.gx) / cols;
+    ch = (availH - (rows - 1) * L.gy) / rows;
+  }
+  // manual: ใช้ค่าที่กรอกตรงๆ
+
+  const usedW = L.ml + cols * cw + (cols - 1) * L.gx;
+  const usedH = L.mt + rows * ch + (rows - 1) * L.gy;
+  const overflow = usedW > p.w + 0.05 || usedH > p.h + 0.05 || cw <= 0 || ch <= 0;
+
+  return { cols, rows, cw, ch, perPage: cols*rows, usedW, usedH, overflow, roll:false };
+}
+
+/* ================= profiles ================= */
+function allProfiles(){
+  const out = [];
+  Object.keys(BUILTIN).forEach(k => out.push({ id:k, ...BUILTIN[k], builtin:true }));
+  state.saved.forEach(s => out.push({ ...s, builtin:false }));
+  return out;
+}
+function fillProfileSelect(){
+  const sel = $("pProfile");
+  sel.innerHTML = "";
+  const gB = document.createElement("optgroup"); gB.label = "สำเร็จรูป";
+  const gS = document.createElement("optgroup"); gS.label = "ที่บันทึกไว้";
+  allProfiles().forEach(p => {
+    const o = document.createElement("option");
+    o.value = p.id; o.textContent = p.name;
+    (p.builtin ? gB : gS).appendChild(o);
+  });
+  sel.appendChild(gB);
+  if(state.saved.length) sel.appendChild(gS);
+  const oc = document.createElement("option");
+  oc.value = "__custom"; oc.textContent = "— กำลังปรับแต่งเอง —";
+  sel.appendChild(oc);
+  sel.value = state.profileId;
+  $("delProfile").style.display = state.saved.some(s => s.id === state.profileId) ? "" : "none";
+}
+function applyProfile(id){
+  const p = allProfiles().find(x => x.id === id);
+  if(!p) return;
+  state.profileId = id;
+  state.paper = { kind:p.kind, w:p.w, h:p.h };
+  state.layout = { fit:p.fit, cols:p.cols, rows:p.rows, cw:p.cw, ch:p.ch,
+                   ml:p.ml, mr:p.mr, mt:p.mt, mb:p.mb, gx:p.gx, gy:p.gy };
+  state.text.pad = p.pad; state.text.font = p.font; state.text.nameSz = p.nameSz;
+  if(p.cal) state.cal = { x:p.cal.x, y:p.cal.y };
+  persist(); pushUI(); render();
+}
+function markCustom(){
+  if(state.profileId !== "__custom"){
+    state.profileId = "__custom";
+    $("pProfile").value = "__custom";
+    $("delProfile").style.display = "none";
+  }
+}
+$("pProfile").addEventListener("change", ()=>{
+  const v = $("pProfile").value;
+  if(v === "__custom"){ state.profileId = "__custom"; persist(); return; }
+  applyProfile(v);
+  toast("ใช้โปรไฟล์: " + (allProfiles().find(x=>x.id===v)||{}).name);
+});
+$("saveProfile").addEventListener("click", ()=>{
+  $("profName").value = "";
+  $("saveModal").classList.add("on");
+  $("profName").focus();
+});
+$("saveX").addEventListener("click", ()=> $("saveModal").classList.remove("on"));
+$("profSave").addEventListener("click", ()=>{
+  const nm = $("profName").value.trim();
+  if(!nm){ toast("ตั้งชื่อโปรไฟล์ก่อน"); $("profName").focus(); return; }
+  const g = solve();
+  const id = "u" + uid();
+  state.saved.push({
+    id, name:nm, kind:state.paper.kind, w:state.paper.w, h:state.paper.h,
+    fit:state.layout.fit, cols:g.cols, rows:g.rows, cw:r1(g.cw), ch:r1(g.ch),
+    ml:state.layout.ml, mr:state.layout.mr, mt:state.layout.mt, mb:state.layout.mb,
+    gx:state.layout.gx, gy:state.layout.gy,
+    pad:state.text.pad, font:state.text.font, nameSz:state.text.nameSz,
+    cal:{ x:state.cal.x, y:state.cal.y }
+  });
+  state.profileId = id;
+  $("saveModal").classList.remove("on");
+  persist(); fillProfileSelect(); render();
+  toast("บันทึกโปรไฟล์ \"" + nm + "\" แล้ว");
+});
+$("delProfile").addEventListener("click", ()=>{
+  const p = state.saved.find(s => s.id === state.profileId);
+  if(!p) return;
+  if(!confirm("ลบโปรไฟล์ \"" + p.name + "\"?")) return;
+  state.saved = state.saved.filter(s => s.id !== state.profileId);
+  applyProfile("a4-8");
+  fillProfileSelect();
+  toast("ลบโปรไฟล์แล้ว");
+});
+
+/* ================= paper kind ================= */
+function setKind(k){
+  state.paper.kind = k;
+  if(k === "roll" && state.paper.w > 120) state.paper.w = 57;
+  markCustom(); persist(); pushUI(); render();
+}
+$("kSheet").addEventListener("click", ()=> setKind("sheet"));
+$("kRoll").addEventListener("click", ()=> setKind("roll"));
+
+/* ================= fit mode ================= */
+document.querySelectorAll("#fitModes button").forEach(b => {
+  b.addEventListener("click", ()=>{
+    const f = b.dataset.fit;
+    // ก่อนสลับโหมด เอาค่าที่คำนวณได้ปัจจุบันไปเป็นค่าตั้งต้น จะได้ไม่กระโดด
+    const g = solve();
+    state.layout.cols = g.cols; state.layout.rows = g.rows;
+    state.layout.cw = r1(g.cw); state.layout.ch = r1(g.ch);
+    state.layout.fit = f;
+    markCustom(); persist(); pushUI(); render();
+  });
+});
+
+/* ================= UI sync ================= */
+function pushUI(){
+  const p = state.paper, L = state.layout, t = state.text, c = state.cal, s = state.sender;
+
+  $("kSheet").classList.toggle("on", p.kind === "sheet");
+  $("kRoll").classList.toggle("on", p.kind === "roll");
+  $("pW").value = p.w;
+  $("pH").value = p.h;
+  $("pHWrap").style.display = p.kind === "roll" ? "none" : "";
+  $("rollNote").style.display = p.kind === "roll" ? "" : "none";
+  $("layoutPanel").style.display = p.kind === "roll" ? "none" : "";
+
+  document.querySelectorAll("#fitModes button").forEach(b =>
+    b.classList.toggle("on", b.dataset.fit === L.fit));
+  $("paneSize").style.display   = L.fit === "bySize"  ? "" : "none";
+  $("paneCount").style.display  = L.fit === "byCount" ? "" : "none";
+  $("paneManual").style.display = L.fit === "manual"  ? "" : "none";
+  $("fitNote").textContent =
+    L.fit === "bySize"  ? "บอกขนาดช่องที่ต้องการ → คำนวณให้ว่าใส่ได้กี่ช่อง" :
+    L.fit === "byCount" ? "บอกว่าอยากได้กี่ช่อง → คำนวณขนาดช่องให้เต็มพื้นที่" :
+                          "กรอกทุกค่าเอง — ใช้กับสติกเกอร์สำเร็จรูปที่รู้สเปกแน่นอน";
+
+  $("lCW").value = L.cw; $("lCH").value = L.ch;
+  $("lCols").value = L.cols; $("lRows").value = L.rows;
+  $("mCols").value = L.cols; $("mRows").value = L.rows;
+  $("mCW").value = L.cw; $("mCH").value = L.ch;
+  $("lML").value = L.ml; $("lMR").value = L.mr;
+  $("lMT").value = L.mt; $("lMB").value = L.mb;
+  $("lGX").value = L.gx; $("lGY").value = L.gy;
+
+  $("tFont").value = t.font; $("tName").value = t.nameSz; $("tPad").value = t.pad;
+  $("tFace").value = t.face; $("tBorder").checked = t.border; $("tTag").checked = t.tag;
+  $("tStart").value = t.start;
+  $("cX").value = c.x; $("cY").value = c.y;
+
+  $("sName").value = s.name; $("sAddr").value = s.addr;
+  $("sPhone").value = s.phone; $("sShow").checked = s.show;
+}
+
+function pullPaper(){
+  const p = state.paper;
+  p.w = Math.max(20, num($("pW").value, p.w));
+  p.h = Math.max(20, num($("pH").value, p.h));
+  markCustom(); persist(); render();
+}
+["pW","pH"].forEach(id => $(id).addEventListener("input", pullPaper));
+
+function pullLayout(){
+  const L = state.layout;
+  if(L.fit === "bySize"){
+    L.cw = Math.max(5, num($("lCW").value, L.cw));
+    L.ch = Math.max(5, num($("lCH").value, L.ch));
+  }else if(L.fit === "byCount"){
+    L.cols = Math.max(1, Math.round(num($("lCols").value, L.cols)));
+    L.rows = Math.max(1, Math.round(num($("lRows").value, L.rows)));
+  }else{
+    L.cols = Math.max(1, Math.round(num($("mCols").value, L.cols)));
+    L.rows = Math.max(1, Math.round(num($("mRows").value, L.rows)));
+    L.cw = Math.max(5, num($("mCW").value, L.cw));
+    L.ch = Math.max(5, num($("mCH").value, L.ch));
+  }
+  L.ml = Math.max(0, num($("lML").value, L.ml));
+  L.mr = Math.max(0, num($("lMR").value, L.mr));
+  L.mt = Math.max(0, num($("lMT").value, L.mt));
+  L.mb = Math.max(0, num($("lMB").value, L.mb));
+  L.gx = Math.max(0, num($("lGX").value, L.gx));
+  L.gy = Math.max(0, num($("lGY").value, L.gy));
+  markCustom(); persist(); render();
+}
+["lCW","lCH","lCols","lRows","mCols","mRows","mCW","mCH","lML","lMR","lMT","lMB","lGX","lGY"]
+  .forEach(id => $(id).addEventListener("input", pullLayout));
+
+function pullText(){
+  const t = state.text;
+  t.font = Math.max(5, num($("tFont").value, t.font));
+  t.nameSz = Math.max(5, num($("tName").value, t.nameSz));
+  t.pad = Math.max(0, num($("tPad").value, t.pad));
+  t.face = $("tFace").value;
+  t.border = $("tBorder").checked;
+  t.tag = $("tTag").checked;
+  t.start = Math.max(1, Math.round(num($("tStart").value, 1)));
+  persist(); render();
+}
+["tFont","tName","tPad","tStart"].forEach(id => $(id).addEventListener("input", pullText));
+["tFace","tBorder","tTag"].forEach(id => $(id).addEventListener("change", pullText));
+
+function pullCal(){
+  state.cal.x = num($("cX").value, 0);
+  state.cal.y = num($("cY").value, 0);
+  persist(); render();
+}
+["cX","cY"].forEach(id => $(id).addEventListener("input", pullCal));
+
+function pullSender(){
+  const s = state.sender;
+  s.name = $("sName").value.trim(); s.addr = $("sAddr").value.trim();
+  s.phone = $("sPhone").value.trim(); s.show = $("sShow").checked;
+  persist(); render();
+}
+["sName","sAddr","sPhone"].forEach(id => $(id).addEventListener("input", pullSender));
+$("sShow").addEventListener("change", pullSender);
+
+/* ================= recipients ================= */
+function clearForm(){ ["fName","fAddr","fPhone","fZip"].forEach(i => $(i).value = ""); $("fQty").value = "1"; }
+function enterEdit(r){
+  editingId = r.id;
+  $("fName").value = r.name; $("fAddr").value = r.addr;
+  $("fPhone").value = r.phone; $("fZip").value = r.zip; $("fQty").value = r.qty;
+  $("formTitle").textContent = "แก้ไขผู้รับ";
+  $("editHint").style.display = "";
+  $("addBtn").textContent = "บันทึกการแก้ไข";
+  $("cancelEdit").style.display = "";
+  $("fName").focus();
+}
+function exitEdit(){
+  editingId = null; clearForm();
+  $("formTitle").textContent = "เพิ่มผู้รับ";
+  $("editHint").style.display = "none";
+  $("addBtn").textContent = "+ เพิ่มลงรายการ";
+  $("cancelEdit").style.display = "none";
+}
+function submitForm(){
+  const name = $("fName").value.trim(), addr = $("fAddr").value.trim();
+  if(!name && !addr){ toast("กรอกชื่อหรือที่อยู่ก่อน"); $("fName").focus(); return; }
+  const rec = { id: editingId || uid(), name, addr,
+    phone: $("fPhone").value.trim(), zip: $("fZip").value.trim(),
+    qty: Math.max(1, Math.round(num($("fQty").value, 1))) };
+  if(editingId){
+    const i = state.recipients.findIndex(x => x.id === editingId);
+    if(i > -1) state.recipients[i] = rec;
+    exitEdit(); toast("บันทึกแล้ว");
+  }else{
+    state.recipients.push(rec); clearForm(); $("fName").focus(); toast("เพิ่มแล้ว");
+  }
+  persist(); render();
+}
+$("addBtn").addEventListener("click", submitForm);
+$("cancelEdit").addEventListener("click", exitEdit);
+$("fZip").addEventListener("keydown", e => { if(e.key === "Enter") submitForm(); });
+$("clearAll").addEventListener("click", ()=>{
+  if(!state.recipients.length) return;
+  if(confirm("ล้างรายชื่อทั้งหมด?")){ state.recipients = []; exitEdit(); persist(); render(); toast("ล้างแล้ว"); }
+});
+
+const DEMO = [
+  { name:"คุณสมหญิง ใจดี", addr:"123 ถ.สุขุมวิท แขวงคลองเตย\nเขตคลองเตย กรุงเทพฯ", phone:"081-234-5678", zip:"10110", qty:1 },
+  { name:"คุณมานะ ตั้งใจ", addr:"456 หมู่ 2 ต.สันทราย\nอ.เมือง เชียงใหม่", phone:"089-876-5432", zip:"50000", qty:1 },
+  { name:"คุณปิยะดา ศรีสุข", addr:"78/9 ซ.ลาดพร้าว 15 แขวงจอมพล\nเขตจตุจักร กรุงเทพฯ", phone:"062-111-2233", zip:"10900", qty:2 }
+];
+$("demoBtn").addEventListener("click", ()=>{
+  DEMO.forEach(d => state.recipients.push(Object.assign({ id:uid() }, d)));
+  persist(); render(); toast("ใส่ข้อมูลตัวอย่างแล้ว");
+});
+
+/* ================= CSV ================= */
+const CSV_HEAD = ["ชื่อ","ที่อยู่","เบอร์โทร","รหัสไปรษณีย์","จำนวน"];
+function csvCell(v){ const s = String(v==null?"":v); return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+function toCSV(rows){
+  const L = [CSV_HEAD.join(",")];
+  rows.forEach(r => L.push([r.name, r.addr, r.phone, r.zip, r.qty].map(csvCell).join(",")));
+  return "\uFEFF" + L.join("\r\n") + "\r\n";
+}
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "");
+  const rows = []; let row = [], cur = "", q = false;
+  for(let i = 0; i < text.length; i++){
+    const c = text[i];
+    if(q){
+      if(c === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += c;
+    }else{
+      if(c === '"') q = true;
+      else if(c === ",") { row.push(cur); cur = ""; }
+      else if(c === "\n"){ row.push(cur); rows.push(row); row = []; cur = ""; }
+      else if(c === "\r"){ /* skip */ }
+      else cur += c;
+    }
+  }
+  if(cur !== "" || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ""));
+}
+$("csvOut").addEventListener("click", ()=>{
+  if(!state.recipients.length){ toast("ยังไม่มีรายชื่อ"); return; }
+  dl(new Blob([toCSV(state.recipients)], { type:"text/csv;charset=utf-8" }), `konvy-recipients-${stamp()}.csv`);
+  toast(`ส่งออก ${state.recipients.length} รายชื่อแล้ว`);
+});
+function tpl(){
+  dl(new Blob([toCSV(DEMO)], { type:"text/csv;charset=utf-8" }), "konvy-recipients-template.csv");
+  toast("โหลดแม่แบบแล้ว");
+}
+$("csvTpl").addEventListener("click", tpl);
+$("csvTpl2").addEventListener("click", tpl);
+$("csvIn").addEventListener("click", ()=> $("csvModal").classList.add("on"));
+$("csvX").addEventListener("click", ()=> $("csvModal").classList.remove("on"));
+$("csvModal").addEventListener("click", e => { if(e.target === $("csvModal")) $("csvModal").classList.remove("on"); });
+$("saveModal").addEventListener("click", e => { if(e.target === $("saveModal")) $("saveModal").classList.remove("on"); });
+$("csvPick").addEventListener("click", ()=> $("csvFile").click());
+$("csvFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ev => {
+    const rows = parseCSV(String(ev.target.result || ""));
+    if(!rows.length){ toast("ไฟล์ว่าง หรืออ่านไม่ได้"); return; }
+    const first = rows[0].map(c => String(c).trim().toLowerCase());
+    const isHead = first.includes("ชื่อ") || first.includes("name") || first.includes("ที่อยู่");
+    let added = 0;
+    (isHead ? rows.slice(1) : rows).forEach(cols => {
+      const [name="", addr="", phone="", zip="", qty=""] = cols.map(c => String(c).trim());
+      if(!name && !addr) return;
+      state.recipients.push({ id:uid(), name, addr, phone, zip, qty: Math.max(1, Math.round(num(qty,1))) });
+      added++;
+    });
+    $("csvFile").value = "";
+    $("csvModal").classList.remove("on");
+    persist(); render();
+    toast(added ? `นำเข้า ${added} รายชื่อแล้ว` : "ไม่พบรายชื่อ — เช็กรูปแบบคอลัมน์");
+  };
+  rd.onerror = ()=> toast("อ่านไฟล์ไม่สำเร็จ");
+  rd.readAsText(f, "UTF-8");
+});
+
+/* ================= label content ================= */
+function expanded(){
+  const out = [];
+  state.recipients.forEach(r => { for(let i = 0; i < r.qty; i++) out.push(r); });
+  return out;
+}
+function labelHTML(r){
+  const t = state.text, s = state.sender;
+  const showS = s.show && (s.name || s.addr || s.phone);
+  let h = "";
+  if(showS){
+    const bits = [String(s.addr||"").replace(/\n/g," "), s.phone ? "โทร. " + s.phone : ""].filter(Boolean).join("  ");
+    h += `<div class="l-from" style="font-size:${r1(t.font*0.72)}pt;padding-bottom:1mm;margin-bottom:1.2mm">จาก: ${esc(s.name)}${bits?" &nbsp;"+esc(bits):""}</div>`;
+  }
+  if(t.tag) h += `<div class="l-tag" style="font-size:${r1(t.font*0.64)}pt">ผู้รับ / TO</div>`;
+  h += `<div class="l-name" style="font-size:${t.nameSz}pt">${esc(r.name) || "&nbsp;"}`
+     + (r.phone ? ` <span class="l-ph" style="font-size:${t.font}pt">${esc(r.phone)}</span>` : "") + `</div>`;
+  if(r.addr) h += `<div class="l-addr" style="font-size:${t.font}pt">${esc(r.addr)}</div>`;
+  if(r.zip)  h += `<div class="l-zip" style="font-size:${t.font}pt">${esc(r.zip)}</div>`;
+  return h;
+}
+
+/* ================= build sheets ================= */
+function buildSheets(g){
+  const p = state.paper, L = state.layout, t = state.text, c = state.cal;
+  const exp = expanded(), frag = document.createDocumentFragment();
+  const per = g.perPage, offset = t.start - 1;
+  const pages = Math.max(1, Math.ceil((offset + exp.length) / per));
+
+  for(let pg = 0; pg < pages; pg++){
+    const box = document.createElement("div");
+    box.className = "sheet-box";
+    const sheet = document.createElement("div");
+    sheet.className = "sheet fixed-h";
+    sheet.style.fontFamily = `'${t.face}','Sarabun',sans-serif`;
+
+    for(let i = 0; i < per; i++){
+      const slot = pg * per + i, di = slot - offset;
+      const col = i % g.cols, row = Math.floor(i / g.cols);
+      const cell = document.createElement("div");
+      cell.className = "cell" + (t.border ? " bordered" : "");
+      cell.style.left   = (L.ml + c.x + col * (g.cw + L.gx)) + "mm";
+      cell.style.top    = (L.mt + c.y + row * (g.ch + L.gy)) + "mm";
+      cell.style.width  = g.cw + "mm";
+      cell.style.height = g.ch + "mm";
+      cell.style.padding = t.pad + "mm";
+      if(di >= 0 && di < exp.length) cell.innerHTML = labelHTML(exp[di]);
+      else cell.classList.add("blank");
+      sheet.appendChild(cell);
+    }
+    box.appendChild(sheet);
+    frag.appendChild(box);
+    const cap = document.createElement("div");
+    cap.className = "sheet-cap";
+    cap.textContent = `แผ่นที่ ${pg+1} / ${pages}`;
+    frag.appendChild(cap);
+  }
+  return { frag, pages };
+}
+
+/* ================= build roll ================= */
+function buildRoll(){
+  const p = state.paper, L = state.layout, t = state.text, c = state.cal;
+  const exp = expanded();
+  const box = document.createElement("div");
+  box.className = "sheet-box auto-h";
+  const strip = document.createElement("div");
+  strip.className = "sheet flow";
+  strip.style.fontFamily = `'${t.face}','Sarabun',sans-serif`;
+  strip.style.paddingTop    = (L.mt + c.y) + "mm";
+  strip.style.paddingBottom = L.mb + "mm";
+  strip.style.paddingLeft   = (L.ml + c.x) + "mm";
+  strip.style.paddingRight  = L.mr + "mm";
+
+  exp.forEach((r, i) => {
+    const b = document.createElement("div");
+    b.innerHTML = labelHTML(r);
+    strip.appendChild(b);
+    if(i < exp.length - 1){
+      const cut = document.createElement("div");
+      if(t.border){
+        cut.className = "cutline";
+        cut.style.marginTop = (L.gy/2) + "mm";
+        cut.style.marginBottom = (L.gy/2) + "mm";
+      }else{
+        cut.style.height = L.gy + "mm";
+      }
+      strip.appendChild(cut);
+    }
+  });
+  box.appendChild(strip);
+  // ให้กล่องสูงตามเนื้อหาจริง (เพราะ .sheet ถูก scale)
+  requestAnimationFrame(()=>{
+    box.style.height = (strip.offsetHeight * state.zoom) + "px";
+  });
+  return { box, pages: 1 };
+}
+
+/* ================= test page ================= */
+function buildTestPage(g){
+  const p = state.paper, L = state.layout, c = state.cal;
+  const box = document.createElement("div");
+  box.className = "sheet-box";
+  const sheet = document.createElement("div");
+  sheet.className = "sheet fixed-h";
+  sheet.style.fontFamily = "'Sarabun',sans-serif";
+
+  for(let i = 0; i < g.perPage; i++){
+    const col = i % g.cols, row = Math.floor(i / g.cols);
+    const x = L.ml + c.x + col * (g.cw + L.gx);
+    const y = L.mt + c.y + row * (g.ch + L.gy);
+    const cell = document.createElement("div");
+    cell.className = "cell bordered";
+    cell.style.left = x + "mm"; cell.style.top = y + "mm";
+    cell.style.width = g.cw + "mm"; cell.style.height = g.ch + "mm";
+    cell.style.alignItems = "center";
+    cell.innerHTML = `<div style="text-align:center;font-size:9pt;color:#333;line-height:1.6">
+      <b style="font-size:14pt">${i+1}</b><br>${r1(g.cw)} × ${r1(g.ch)} มม.<br>
+      <span style="font-size:7pt;color:#888">มุมซ้ายบนอยู่ที่ ${r1(x)}, ${r1(y)}</span></div>`;
+    sheet.appendChild(cell);
+  }
+  // ไม้บรรทัดขอบบน-ซ้าย ทุก 10 มม.
+  for(let mm = 0; mm <= p.w; mm += 10){
+    const m = document.createElement("div");
+    m.className = "tmark";
+    m.style.left = mm + "mm"; m.style.top = "0";
+    m.innerHTML = `<div class="v" style="height:${mm%50===0?6:3}mm"></div>`;
+    sheet.appendChild(m);
+    if(mm % 50 === 0 && mm > 0){
+      const n = document.createElement("div");
+      n.className = "tnum";
+      n.style.left = (mm+1) + "mm"; n.style.top = "6.5mm";
+      n.textContent = mm; sheet.appendChild(n);
+    }
+  }
+  for(let mm = 0; mm <= p.h; mm += 10){
+    const m = document.createElement("div");
+    m.className = "tmark";
+    m.style.left = "0"; m.style.top = mm + "mm";
+    m.innerHTML = `<div class="h" style="width:${mm%50===0?6:3}mm"></div>`;
+    sheet.appendChild(m);
+    if(mm % 50 === 0 && mm > 0){
+      const n = document.createElement("div");
+      n.className = "tnum";
+      n.style.left = "7mm"; n.style.top = (mm-2) + "mm";
+      n.textContent = mm; sheet.appendChild(n);
+    }
+  }
+  box.appendChild(sheet);
+  return box;
+}
+
+/* ================= render ================= */
+function render(){
+  const p = state.paper, g = solve();
+
+  // ปุ่มส่งออก: บอกไปเลยว่าจะได้ไฟล์ที่มีกี่รายชื่อ
+  const n = state.recipients.length;
+  $("csvOut").disabled = n === 0;
+  $("csvOutNote").textContent = n
+    ? `เซฟรายชื่อ ${n} คนที่อยู่ในนี้ออกเป็นไฟล์ เก็บไว้ใช้ครั้งหน้า หรือส่งต่อให้ทีม`
+    : "ยังไม่มีรายชื่อให้ส่งออก — เพิ่มรายชื่อก่อน";
+
+  // page rule
+  $("pageRule").textContent = p.kind === "roll"
+    ? `@page{size:${p.w}mm auto;margin:0}`
+    : `@page{size:${p.w}mm ${p.h}mm;margin:0}`;
+  document.documentElement.style.setProperty("--pw", p.w);
+  document.documentElement.style.setProperty("--ph", p.kind === "roll" ? 100 : p.h);
+  document.documentElement.style.setProperty("--scale", state.zoom);
+
+  $("paperDim").textContent = p.kind === "roll" ? `กว้าง ${p.w} มม. · ยาวต่อเนื่อง` : `${p.w} × ${p.h} มม.`;
+
+  // fit readout
+  const fb = $("fitBox");
+  if(p.kind === "roll"){
+    fb.className = "fit";
+    $("fitBig").textContent = "โหมดม้วน — ป้ายเรียงต่อกันลงมา";
+    $("fitSub").textContent = `พื้นที่พิมพ์กว้าง ${r1(g.cw)} มม. · เว้นระหว่างป้าย ${state.layout.gy} มม.`;
+  }else if(g.overflow){
+    fb.className = "fit warn";
+    $("fitBig").textContent = "⚠ ช่องล้นออกนอกกระดาษ";
+    $("fitSub").textContent = `ต้องใช้พื้นที่ ${r1(g.usedW)} × ${r1(g.usedH)} มม. แต่กระดาษมีแค่ ${p.w} × ${p.h} มม. — ลดขนาดช่อง ลดจำนวน หรือลดขอบลง`;
+  }else{
+    fb.className = "fit";
+    $("fitBig").textContent = `ใส่ได้ ${g.perPage} ช่องต่อแผ่น — ${g.cols} คอลัมน์ × ${g.rows} แถว`;
+    const leftW = r1(p.w - g.usedW - state.layout.mr);
+    const leftH = r1(p.h - g.usedH - state.layout.mb);
+    $("fitSub").textContent = `ช่องละ ${r1(g.cw)} × ${r1(g.ch)} มม. · เหลือที่ว่างขวา ${leftW} มม. ล่าง ${leftH} มม.`;
+  }
+
+  // recipient list
+  const list = $("rcpList");
+  if(!state.recipients.length){
+    list.innerHTML = '<div class="empty"><div class="big">&#10022;</div>ยังไม่มีรายชื่อ<br>เพิ่มทางซ้าย หรือนำเข้า CSV</div>';
+  }else{
+    list.innerHTML = state.recipients.map((r,i) => `
+      <div class="rcp">
+        <div class="idx">${String(i+1).padStart(2,"0")}</div>
+        <div class="info">
+          <div class="nm">${esc(r.name) || '<span style="color:var(--red)">(ไม่มีชื่อ)</span>'}</div>
+          ${r.addr ? `<div class="ad">${esc(r.addr)}</div>` : ""}
+          ${(r.phone||r.zip) ? `<div class="ph">${[esc(r.phone), esc(r.zip)].filter(Boolean).join(" · ")}</div>` : ""}
+          ${r.qty > 1 ? `<span class="qty">${r.qty} ป้าย</span>` : ""}
+        </div>
+        <div class="acts">
+          <button class="icon-b" data-edit="${r.id}">แก้ไข</button>
+          <button class="icon-b del" data-del="${r.id}">ลบ</button>
+        </div>
+      </div>`).join("");
+    list.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", ()=>{
+      const r = state.recipients.find(x => x.id === b.dataset.edit); if(r) enterEdit(r);
+    }));
+    list.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", ()=>{
+      state.recipients = state.recipients.filter(x => x.id !== b.dataset.del);
+      if(editingId === b.dataset.del) exitEdit();
+      persist(); render(); toast("ลบแล้ว");
+    }));
+  }
+
+  // preview
+  const exp = expanded(), stage = $("stage");
+  stage.innerHTML = "";
+  const wrap = document.createElement("div");
+  wrap.className = "sheets";
+  let pages = 0;
+
+  if(testMode){
+    wrap.appendChild(buildTestPage(g));
+    pages = 1;
+    $("sizeHint").textContent = "แผ่นทดสอบตำแหน่ง";
+  }else if(!exp.length){
+    stage.innerHTML = '<div class="empty">เพิ่มรายชื่อเพื่อดูตัวอย่าง</div>';
+    $("cRcp").textContent = state.recipients.length;
+    $("cLbl").textContent = 0; $("cPage").textContent = 0;
+    $("btnPrint").disabled = true;
+    $("sizeHint").textContent = p.kind === "roll" ? `ม้วน ${p.w} มม.` : `${p.w}×${p.h} มม.`;
+    return;
+  }else if(p.kind === "roll"){
+    const r = buildRoll();
+    wrap.appendChild(r.box);
+    pages = 1;
+    $("sizeHint").textContent = `ม้วน ${p.w} มม. · ${exp.length} ป้าย`;
+  }else{
+    const r = buildSheets(g);
+    wrap.appendChild(r.frag);
+    pages = r.pages;
+    $("sizeHint").textContent = `${p.w}×${p.h} มม. · ${g.perPage} ช่อง/แผ่น`;
+  }
+  stage.appendChild(wrap);
+
+  $("cRcp").textContent = state.recipients.length;
+  $("cLbl").textContent = exp.length;
+  $("cPage").textContent = pages;
+  $("btnPrint").disabled = false;
+  $("printNote").textContent = p.kind === "roll"
+    ? "พิมพ์ผ่านเครื่องม้วน หรือบันทึกเป็น PDF"
+    : "ตอนสั่งพิมพ์: Margins = None, Scale = 100%";
+}
+
+/* ================= zoom + print ================= */
+$("zoomIn").addEventListener("click", ()=>{ state.zoom = Math.min(1.2, +(state.zoom+0.1).toFixed(2)); persist(); render(); });
+$("zoomOut").addEventListener("click", ()=>{ state.zoom = Math.max(0.25, +(state.zoom-0.1).toFixed(2)); persist(); render(); });
+
+function doPrint(){
+  const keep = state.zoom;
+  document.documentElement.style.setProperty("--scale", 1);
+  const boxes = document.querySelectorAll(".sheet-box.auto-h");
+  boxes.forEach(b => b.style.height = "auto");
+  window.print();
+  setTimeout(()=>{ document.documentElement.style.setProperty("--scale", keep); render(); }, 500);
+}
+$("btnPrint").addEventListener("click", ()=>{
+  if(!testMode && !expanded().length){ toast("ยังไม่มีรายชื่อ"); return; }
+  doPrint();
+});
+$("testPrint").addEventListener("click", ()=>{
+  if(state.paper.kind === "roll"){ toast("แผ่นทดสอบใช้กับกระดาษแบบแผ่นเท่านั้น"); return; }
+  testMode = true; render();
+  setTimeout(()=>{ doPrint(); testMode = false; setTimeout(render, 700); }, 120);
+});
+
+/* ================= boot ================= */
+(function boot(){
+  fillProfileSelect();
+  pushUI();
+  render();
+})();
+</script>
+</body>
+</html>
